@@ -87,6 +87,10 @@ function openPreview(name) {
   window.open(URL.createObjectURL(new Blob([page], { type: 'text/html' })), '_blank');
 }
 
+// Word on the web can only read files from a public website
+const isPublic = location.protocol.startsWith('http') &&
+  !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])/.test(location.hostname);
+
 function renderFiles(files) {
   currentLinks = files;
   fileList.innerHTML = '';
@@ -107,7 +111,7 @@ function renderFiles(files) {
       }
       li.innerHTML = `<span>${f}</span><span class="actions">` +
         (/\.txt$/i.test(f) ? `<a href="#" onclick="copyFile('${href}',this);return false">Copy</a>` : '') +
-        (PREVIEWS[f] ? `<a href="#" onclick="openPreview('${f}');return false">Open</a>`
+        (PREVIEWS[f] && !isPublic ? `<a href="#" onclick="openPreview('${f}');return false">Open</a>`
                      : `<a href="${openHref}" target="_blank" rel="noopener">Open</a>`) +
         `<a href="${href}" download>Download</a></span>`;
       fileList.appendChild(li);
